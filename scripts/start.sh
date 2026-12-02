@@ -6,6 +6,8 @@
 export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-1}"
 export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 export MALLOC_TRIM_THRESHOLD_="${MALLOC_TRIM_THRESHOLD_:-131072}"
-export HOSTNAME="${HOSTNAME:-0.0.0.0}"
+# Railway sets HOSTNAME to the container id, which Next would bind to instead
+# of all interfaces, failing the healthcheck. Always override it.
+export HOSTNAME=0.0.0.0
 export PORT="${PORT:-8080}"
 exec node .next/standalone/server.js
