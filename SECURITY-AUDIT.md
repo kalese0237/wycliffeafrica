@@ -7,7 +7,7 @@ Railway/Directus deployment are marked accordingly.
 
 ## Critical / High
 
-- [ ] **Upgrade Next.js off the vulnerable 16.2.10 range.** `pnpm audit` reports
+- [x] **Upgrade Next.js off the vulnerable 16.2.10 range.** `pnpm audit` reports
   five HIGH advisories against `next@16.2.10` (patched in `16.2.11`), including
   a middleware/proxy bypass in App Router + Turbopack with a single locale, SSRF
   in Server Actions on custom servers, SSRF via attacker-controlled rewrite
@@ -17,17 +17,20 @@ Railway/Directus deployment are marked accordingly.
   login/refresh flow. Also fixes six MODERATE Next advisories (cache
   confusion, unbounded Edge Server Action payloads, image-optimization DoS via
   SVG, unauthenticated Server Function endpoint disclosure).
+  **Done 2026-10-20:** pinned `next` and `eslint-config-next` to `16.3.8`, which clears every Next advisory, including later ones patched in `>=16.3.3`, `>=16.3.6` and `>=16.3.8`.
 
-- [ ] **Upgrade `sharp`** — inherited libvips CVEs (CVE-2026-33327/33328/35590/35591),
+- [x] **Upgrade `sharp`** — inherited libvips CVEs (CVE-2026-33327/33328/35590/35591),
   HIGH severity, patched in `sharp@0.35.0`. Confirm the resolved version used by
   Next's image optimizer.
+  **Done 2026-10-20:** forced `sharp@^0.35.5` through a pnpm override in `pnpm-workspace.yaml`. Next resolves `0.35.5` and the image optimizer still produces AVIF/WebP.
 
-- [ ] **Upgrade `postcss`** to `>=8.5.23` (repo currently resolves multiple older
+- [x] **Upgrade `postcss`** to `>=8.5.23` (repo currently resolves multiple older
   postcss ranges via `next` and `@tailwindcss/postcss`). Advisories include
   HIGH-severity arbitrary `.map` file disclosure / path traversal via
   attacker-controlled `sourceMappingURL`, and a MODERATE XSS via unescaped
   `</style>` in stringified output. Run `pnpm audit` again after bumping `next`
   and `@tailwindcss/postcss` since postcss is a transitive dependency of both.
+  **Done 2026-10-20:** forced `postcss@^8.5.23` through a pnpm override. Everything now resolves to a single `8.5.31`.
 
 - [ ] **No rate limiting on the portal login endpoint.** `loginAction`
   ([actions.ts](src/lib/portal/actions.ts)) calls Directus directly with no
@@ -40,7 +43,7 @@ Railway/Directus deployment are marked accordingly.
 
 ## Medium
 
-- [ ] **No security response headers.** Nothing in [next.config.ts](next.config.ts)
+- [x] **No security response headers.** Nothing in [next.config.ts](next.config.ts)
   or [layout.tsx](src/app/layout.tsx) sets `Content-Security-Policy`,
   `Strict-Transport-Security`, `X-Frame-Options`/`frame-ancestors`, or a global
   `X-Content-Type-Options`. (The `/media/[id]` route sets `nosniff` for itself
@@ -48,6 +51,7 @@ Railway/Directus deployment are marked accordingly.
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (or CSP
   `frame-ancestors 'none'`), and a CSP scoped to the fonts/Directus asset
   origins actually used.
+  **Done 2026-10-20:** `next.config.ts` `headers()` now sets CSP, HSTS (`max-age=31536000`, no `includeSubDomains`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` and `Permissions-Policy`. Without nonces, the CSP has to allow `'unsafe-inline'` scripts for Next's hydration payloads. Moving to a nonce-based CSP would mean rendering every page dynamically, so that is a separate decision.
 
 - [ ] **Client-supplied `Content-Type` trusted for portal image uploads.**
   `uploadPortalImage` in [auth.ts](src/lib/portal/auth.ts#L238-L257) validates
@@ -79,6 +83,7 @@ Railway/Directus deployment are marked accordingly.
   postcss/vite). None are reachable from production request paths since
   they're build/test tooling, but run `pnpm update` to pick up patched
   transitive versions and keep CI/build infra off vulnerable code.
+  **Update 2026-10-20:** pnpm overrides pin patched `brace-expansion`, `js-yaml`, `nanoid`, `browserslist`, `source-map-js` and `baseline-browser-mapping`, and `vitest` moved to `4.1.12`. `pnpm audit` went from 45 findings to 1. The one left is `braces <=3.0.3` (HIGH, dev-only through eslint's `micromatch`), which has no patched release yet. Tick this item once `braces` ships a fix.
 
 - [ ] **`.claude/settings.local.json` grants broad filesystem read** (`Read(//home/kalese/.claude/**)`).
   This is local tooling config, not shipped to production, but confirm it's
