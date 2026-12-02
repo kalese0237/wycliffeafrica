@@ -51,6 +51,11 @@ const nextConfig: NextConfig = {
     return [
       // The Pray With Us page briefly lived here before it became the prayer hub.
       { source: "/prayer/pray-with-us", destination: "/prayer", permanent: true },
+      // Skeleton profiles went live with misspelt names; the slugs were corrected in October 2026.
+      { source: "/missionaries/onessmas-mary-muchesia", destination: "/missionaries/onesmas-mary-muchesia", permanent: true },
+      { source: "/missionaries/onesmus-mary-muchesia", destination: "/missionaries/onesmas-mary-muchesia", permanent: true },
+      { source: "/missionaries/serge-olivia-razafinjatoniry", destination: "/missionaries/serge-olivia-razafinjatoniary", permanent: true },
+      { source: "/missionaries/martin-faith-marara", destination: "/missionaries/martin-chun-marara", permanent: true },
     ];
   },
   images: {
